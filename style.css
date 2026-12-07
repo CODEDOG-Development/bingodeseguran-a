@@ -1,0 +1,300 @@
+/*
+  VOICE: pôster de bingo retrô, animado, para ser projetado num DDS
+  IDEA: o painel de um bingo de clube — bola numerada, cartela e placar
+  PICTURE: a bola laranja + a cartela creme com a palavra gigante
+  COLOUR/TYPE: fundo preto pontilhado, azul, creme e laranja; Alfa Slab One + Oswald
+  LAYOUT: cabeçalho-pôster, palco à esquerda, painel das sorteadas à direita, controles embaixo
+*/
+
+/* ===== 1. VARIÁVEIS (as cores do pôster ficam todas aqui) ===== */
+:root {
+  --preto: #151515;
+  --azul: #1f6fb2;
+  --azul-escuro: #164f80;
+  --creme: #f4e7c8;
+  --laranja: #e2502b;
+  --laranja-escuro: #b83a1a;
+  --tinta: #141414;
+  --sombra: 6px 6px 0 rgba(0, 0, 0, .45); /* sombra "dura", estilo impresso */
+}
+
+/* ===== 2. BASE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 18px max(3vw, 14px);
+  font: 16px/1.4 "Oswald", "Arial Narrow", sans-serif;
+  color: var(--creme);
+  /* fundo preto com pontinhos (efeito retícula de gráfica) */
+  background:
+    radial-gradient(rgba(255, 255, 255, .06) 1.2px, transparent 1.3px) 0 0 / 14px 14px,
+    var(--preto);
+  overflow-x: clip;
+}
+
+/* ===== 3. CABEÇALHO ===== */
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 22px 18px;
+  background: var(--azul);
+  border: 4px solid var(--creme);
+  box-shadow: var(--sombra);
+}
+
+/* grade de 2 colunas: "BINGO" | etiqueta; o selo ocupa a linha de cima inteira */
+.marca {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: end;
+  gap: 6px 16px;
+}
+
+.selo {
+  grid-column: 1 / -1;        /* da primeira à última coluna */
+  justify-self: start;        /* o fundo preto só cobre o texto */
+  padding: 3px 14px;
+  background: var(--tinta);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.titulo {
+  font: 400 clamp(48px, 8vw, 96px)/.95 "Alfa Slab One", Georgia, serif;
+  color: var(--creme);
+  text-shadow: 5px 5px 0 var(--tinta);  /* letra "carimbada" como no pôster */
+}
+
+.faixa {
+  margin-bottom: 10px;
+  padding: 4px 16px;
+  background: var(--creme);
+  color: var(--tinta);
+  font: 700 clamp(20px, 3vw, 34px)/1.1 "Oswald", sans-serif;
+  text-transform: uppercase;
+  transform: rotate(-3deg);   /* a etiqueta torta do "NIGHT" */
+  box-shadow: 4px 4px 0 var(--tinta);
+}
+
+.medalha {
+  flex: none;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  width: 110px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--laranja);
+  border: 4px solid var(--creme);
+  box-shadow: 4px 4px 0 var(--tinta);
+  line-height: 1;
+}
+.medalha strong { font: 400 40px "Alfa Slab One", serif; }
+.medalha span { font-size: 15px; font-weight: 600; text-transform: uppercase; }
+
+/* ===== 4. ARENA (palco + painel lado a lado) ===== */
+.arena {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+/* ----- 4a. Palco ----- */
+.palco {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 70px clamp(18px, 3vw, 40px) 28px;
+  background: var(--azul-escuro);
+  border: 4px solid var(--azul);
+  box-shadow: var(--sombra);
+}
+
+/* A bola fica "pendurada" no canto da cartela */
+.bola {
+  position: absolute;
+  top: 16px;
+  right: clamp(16px, 3vw, 40px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: clamp(96px, 12vw, 140px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  /* gradiente dá volume: luz no alto à esquerda */
+  background: radial-gradient(circle at 32% 28%, #ff8a5f, var(--laranja) 45%, var(--laranja-escuro));
+  box-shadow: 5px 6px 0 rgba(0, 0, 0, .5);
+}
+.bola-miolo {
+  display: grid;
+  place-items: center;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--creme);
+  color: var(--tinta);
+  font: 400 clamp(26px, 3.4vw, 40px) "Alfa Slab One", serif;
+}
+/* classe ligada pelo JS enquanto a bola "gira" */
+.bola.girando { animation: girar .25s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.cartela {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(220px, 38vh, 420px);
+  padding: 28px clamp(18px, 3vw, 44px);
+  background: var(--creme);
+  color: var(--tinta);
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+  transform: rotate(-1.2deg);  /* cartela levemente torta, como no pôster */
+}
+
+.rotulo {
+  font-size: clamp(16px, 1.6vw, 20px);
+  font-weight: 600;
+  color: var(--azul-escuro);
+}
+
+.palavra {
+  font: 700 120px/1.02 "Oswald", sans-serif;  /* o JS ajusta o tamanho para caber */
+  text-transform: uppercase;
+  overflow-wrap: normal;      /* quebra só entre palavras, nunca no meio */
+  overflow: hidden;
+}
+/* classe ligada pelo JS quando a palavra final aparece */
+.palavra.revelada { animation: surgir .45s cubic-bezier(.2, 1.6, .4, 1); color: var(--laranja-escuro); }
+@keyframes surgir { from { transform: scale(.6); opacity: 0; } }
+
+.progresso { display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 600; }
+.progresso span { flex: none; white-space: nowrap; }
+.barra { flex: 1; height: 14px; background: rgba(0, 0, 0, .35); border-radius: 999px; overflow: hidden; }
+.barra-cheia { width: 0; height: 100%; background: var(--laranja); transition: width .4s; }
+
+/* ----- 4b. Painel das sorteadas ----- */
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--tinta);
+  border: 4px solid var(--azul);
+  box-shadow: var(--sombra);
+}
+.painel h2 { font: 400 26px "Alfa Slab One", serif; }
+
+.sorteadas {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+
+/* Cada casa da lista: número + palavra */
+.casa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 2px dashed rgba(244, 231, 200, .25);   /* casa vazia = tracejada */
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.15;
+  color: rgba(244, 231, 200, .35);
+}
+.casa b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(244, 231, 200, .12);
+  font-size: 13px;
+}
+/* casa preenchida */
+.casa.cheia { border: 2px solid var(--azul); background: var(--azul-escuro); color: var(--creme); font-weight: 600; }
+.casa.cheia b { background: var(--creme); color: var(--tinta); }
+/* a última que saiu ganha destaque laranja */
+.casa.ultima { border-color: var(--laranja); background: var(--laranja); }
+.casa.ultima b { color: var(--laranja-escuro); }
+
+/* ===== 5. CONTROLES ===== */
+.controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 12px 18px;
+  background: var(--tinta);
+  border: 3px solid var(--azul);
+}
+.dica { font-size: 16px; }
+kbd {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--creme);
+  color: var(--tinta);
+  font: 600 14px "Oswald", sans-serif;
+  box-shadow: 0 3px 0 #9c8f70;
+}
+.botoes { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 3px solid var(--creme);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--creme);
+  font: 600 16px "Oswald", sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform .1s, background .2s;
+}
+.btn:hover { background: rgba(244, 231, 200, .12); }
+.btn:active { transform: translateY(2px); }
+.btn:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn-principal { background: var(--laranja); border-color: var(--laranja); }
+.btn-principal:hover { background: var(--laranja-escuro); }
+.btn.confirmar { background: var(--creme); color: var(--tinta); }
+
+.assinatura { font-size: 14px; opacity: .6; }
+
+/* ===== 6. TELAS MENORES ===== */
+@media (max-width: 860px) {
+  .arena { grid-template-columns: 1fr; }   /* painel desce para baixo do palco */
+}
+@media (max-width: 600px) {
+  .marca { grid-template-columns: auto; }  /* etiqueta desce para baixo do "BINGO" */
+  .faixa { justify-self: start; }
+  .medalha { width: 80px; }
+  .medalha strong { font-size: 28px; }
+  .medalha span { font-size: 12px; }
+  .palco { padding-top: 96px; }
+  .bola { right: 50%; transform: translateX(50%); }
+  .bola.girando { animation: none; }
+  .dica { display: none; }               /* no celular não há tecla Enter à vista */
+}
+
+/* Quem pede menos movimento no sistema não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

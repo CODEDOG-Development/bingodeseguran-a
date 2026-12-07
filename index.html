@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bingo da Segurança</title>
+
+  <!-- Fontes do Google: Alfa Slab One (título estilo pôster) e Oswald (palavras e textos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== CABEÇALHO ===== -->
+  <header class="topo">
+    <div class="marca">
+      <span class="selo">DDS · Diálogo Diário de Segurança</span>
+      <h1 class="titulo">BINGO</h1>
+      <span class="faixa">da Segurança</span>
+    </div>
+    <div class="medalha" aria-hidden="true">
+      <strong id="total">25</strong>
+      <span>palavras</span>
+    </div>
+  </header>
+
+  <!-- ===== ÁREA PRINCIPAL: palco do sorteio + painel das sorteadas ===== -->
+  <main class="arena">
+
+    <!-- Palco: mostra a palavra da vez -->
+    <section class="palco" aria-label="Palavra sorteada">
+      <div class="bola" id="bola">
+        <span class="bola-miolo" id="numero">?</span>
+      </div>
+
+      <div class="cartela">
+        <p class="rotulo" id="rotulo">Pressione Enter para começar</p>
+        <!-- aria-live avisa leitores de tela quando a palavra muda -->
+        <p class="palavra" id="palavra" aria-live="polite">PRONTOS?</p>
+      </div>
+
+      <div class="progresso">
+        <div class="barra"><div class="barra-cheia" id="barra"></div></div>
+        <span id="contador">0 de 25</span>
+      </div>
+    </section>
+
+    <!-- Painel lateral: palavras que já saíram -->
+    <aside class="painel" aria-label="Palavras já sorteadas">
+      <h2>Já saíram</h2>
+      <ol class="sorteadas" id="lista"></ol>
+    </aside>
+
+  </main>
+
+  <!-- ===== RODAPÉ: controles do anfitrião ===== -->
+  <footer class="controles">
+    <p class="dica"><kbd>Enter</kbd> sorteia · <kbd>F</kbd> tela cheia</p>
+    <div class="botoes">
+      <button class="btn btn-principal" id="btnSortear">Sortear</button>
+      <button class="btn" id="btnDesfazer">Desfazer</button>
+      <button class="btn" id="btnReiniciar">Reiniciar</button>
+      <button class="btn" id="btnTela">Tela cheia</button>
+    </div>
+    <p class="assinatura">CodeDog</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
