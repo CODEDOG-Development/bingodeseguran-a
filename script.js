@@ -3,18 +3,46 @@
 // Depende de confete.js e globo.js (carregados antes no index.html)
 // ================================================================
 
-// ===== 1. AS 25 PALAVRAS =====
-// Cada palavra ganha o número da sua bola: a 1ª é a bola 1, a 2ª é a bola 2...
-const PALAVRAS = [
-  "Segurança", "Integridade", "APR", "Cuidado Ativo", "DDS",
-  "Procedimento", "#SouPrevencionista", "EPI", "Prevenção", "Padrinho de Segurança",
-  "Organização", "EPC", "Conscientização", "Recusa ao Trabalho", "CIPA",
-  "Permissão de Trabalho", "Trabalho em Altura", "Espaço Confinado", "NR-10", "Bloqueio e Etiquetagem",
-  "Perigo", "Risco", "Quase Acidente", "Sinalização", "Ergonomia"
+// ===== 1. AS 60 PALAVRAS, EM 3 CATEGORIAS =====
+// Como no bingo de verdade (B-I-N-G-O), cada categoria tem sua faixa de números:
+// Segurança do Trabalho = bolas 1 a 20 · Meio Ambiente = 21 a 40 · Saúde = 41 a 60
+const CATEGORIAS = [
+  {
+    nome: "Segurança do Trabalho",
+    palavras: [
+      "EPI", "EPC", "Prevenção", "DDS", "APR",
+      "CIPA", "Brigada", "Extintor", "Sinalização", "Inspeção",
+      "Treinamento", "Risco", "Capacete", "Luvas", "Corrimão",
+      "Emergência", "Rota de fuga", "Permissão de trabalho", "Proteção coletiva", "Direção defensiva",
+    ],
+  },
+  {
+    nome: "Meio Ambiente",
+    palavras: [
+      "Reciclagem", "Sustentabilidade", "Coleta seletiva", "Resíduos", "Água",
+      "Energia", "Reutilização", "Biodiversidade", "Solo", "Fauna",
+      "Flora", "Preservação", "Compostagem", "Consumo consciente", "Poluição",
+      "Economia de água", "Descarte correto", "Meio ambiente", "Recursos naturais", "Redução de resíduos",
+    ],
+  },
+  {
+    nome: "Saúde",
+    palavras: [
+      "Ergonomia", "Hidratação", "Vacinação", "Saúde mental", "Alimentação",
+      "Sono", "Higiene", "Alongamento", "Bem-estar", "ASO",
+      "PCMSO", "Primeiros socorros", "Postura", "Pausa ativa", "Atividade física",
+      "Autocuidado", "Proteção auditiva", "Saúde ocupacional", "Qualidade de vida", "Exame periódico",
+    ],
+  },
 ];
 
-const CHAVE = "bingo-sipatma";
+// flatMap "achata" as 3 listas numa só, na ordem: PALAVRAS = ["EPI", "EPC", ... "Exame periódico"]
+const PALAVRAS = CATEGORIAS.flatMap((cat) => cat.palavras);
+
+const CHAVE = "bingo-sipatma-60";   // chave nova: não mistura com o jogo antigo de 25
 const numeroDe = (palavra) => PALAVRAS.indexOf(palavra) + 1;
+// 0, 1 ou 2: em qual categoria a palavra está
+const categoriaDe = (palavra) => CATEGORIAS.findIndex((cat) => cat.palavras.includes(palavra));
 
 // ===== 2. ESTADO =====
 let sorteadas = carregar();
@@ -24,16 +52,21 @@ let sorteando = false;
 const $ = (id) => document.getElementById(id);   // atalho para não repetir getElementById
 const elPalco = $("palco"), elBola = $("bola"), elNumero = $("numero");
 const elCartela = $("cartela"), elRotulo = $("rotulo"), elPalavra = $("palavra");
-const elBarra = $("barra"), elContador = $("contador"), elLista = $("lista");
+const elBarra = $("barra"), elContador = $("contador"), elGrupos = $("grupos");
+const elCategoria = $("categoria");
 const elNoGlobo = $("noGlobo"), elTitulo = $("titulo"), elAviso = $("aviso");
 const btnSortear = $("btnSortear"), btnDesfazer = $("btnDesfazer");
 const btnReiniciar = $("btnReiniciar"), btnTela = $("btnTela");
+
+// os totais da tela vêm da lista, nunca escritos "na mão"
+$("total").textContent = PALAVRAS.length;
+$("totalProgresso").textContent = PALAVRAS.length;
 
 // ===== 4. FERRAMENTAS =====
 // "typeof ... === 'function'" confere se o arquivo foi carregado.
 // Se globo.js ou confete.js faltar (nome errado, pasta errada), o bingo
 // continua funcionando sem aquele efeito, em vez de travar tudo.
-const globo = typeof criarGlobo === "function" ? criarGlobo($("globo")) : globoReserva();
+const globo = typeof criarGlobo === "function" ? criarGlobo($("globo"), PALAVRAS.length) : globoReserva();
 const confete = typeof criarConfete === "function" ? criarConfete($("confete")) : { estourar() {}, chuva() {} };
 
 // Globo "de mentira": mesmos comandos, sem desenho nem física
@@ -98,6 +131,7 @@ async function rodada(sobra) {
   elPalco.classList.add("ativo");
   elBola.classList.add("vazia");
   elRotulo.textContent = "Girando o globo...";
+  elCategoria.hidden = true;
   elPalavra.classList.add("apagar");
   globo.agitar(true);
   await esperar(animar ? 350 : 0);
@@ -114,7 +148,7 @@ async function rodada(sobra) {
   salvar();
   const origem = globo.tirar(numero);
   globo.agitar(false);
-  elNoGlobo.textContent = globo.quantidade();
+  atualizarGlobo();
   if (animar && origem) await voar(origem.x, origem.y, origem.raio * 2, elBola, numero, 950);
 
   // Passo 3 — a bola pousa e a cartela vira mostrando a palavra
@@ -122,6 +156,7 @@ async function rodada(sobra) {
   elBola.classList.remove("vazia");
   if (animar) quicarBola();
   elRotulo.textContent = `Palavra nº ${sorteadas.length}`;
+  mostrarCategoria(escolhida, animar);
   elPalavra.classList.remove("suspense");
   mostrarPalavra(escolhida, animar);
   if (animar) {
@@ -132,15 +167,16 @@ async function rodada(sobra) {
   }
   atualizarProgresso(animar);
 
-  // Passo 4 — uma minibola voa da bola grande até a casa certa na lista
+  // Passo 4 — uma minibola voa da bola grande até o grupo certo no painel
   desenharLista(animar);
   if (animar) {
     await esperar(700);
-    const casa = elLista.children[sorteadas.length - 1];
-    const b = caixa(elBola);
-    await voarAte(b, casa.querySelector("i"), numero);
-    casa.classList.remove("chegando");
-    casa.classList.add("entrou");
+    const chip = elGrupos.querySelector(".chip.chegando");
+    chip.scrollIntoView({ block: "nearest", behavior: "smooth" });   // se a lista rolou, traz o chip à vista
+    await esperar(300);
+    await voarAte(caixa(elBola), chip.querySelector("i"), numero);
+    chip.classList.remove("chegando");
+    chip.classList.add("entrou");
   }
 }
 
@@ -250,11 +286,12 @@ function mostrarPalavra(texto, animar) {
     .map((parte) => `<span class="pedaco">${[...parte].map((c) => `<span class="letra" style="--i:${i++}">${c}</span>`).join("")}</span>`)
     .join(" ");
   elPalavra.classList.remove("revelar");
+  // mede ANTES de animar: letras giradas/deslocadas "enganam" a medida de tamanho
+  ajustarFonte();
   if (animar) {
     void elPalavra.offsetWidth;          // força o navegador a "esquecer" a animação anterior
     elPalavra.classList.add("revelar");
   }
-  ajustarFonte();
 }
 
 function atualizarProgresso(animar) {
@@ -265,15 +302,33 @@ function atualizarProgresso(animar) {
   elBarra.style.width = `${(qtd / PALAVRAS.length) * 100}%`;
 }
 
+// Etiqueta colorida com a categoria, acima da palavra
+function mostrarCategoria(palavra, animar) {
+  const c = categoriaDe(palavra);
+  elCategoria.textContent = CATEGORIAS[c].nome;
+  elCategoria.className = `tag cat-${c}`;   // troca todas as classes de uma vez
+  elCategoria.hidden = false;
+  if (animar) elCategoria.classList.add("revelar");
+}
+
+// Painel: um grupo por categoria, com as palavras que já saíram (na ordem do sorteio)
 function desenharLista(animar) {
-  const qtd = sorteadas.length;
-  elLista.innerHTML = PALAVRAS.map((_, i) => {
-    const palavra = sorteadas[i];
-    if (!palavra) return `<li class="casa"><i></i>—</li>`;
-    let classe = "casa cheia";
-    if (i === qtd - 1) classe += " ultima";
-    if (i === qtd - 1 && animar) classe += " chegando";
-    return `<li class="${classe}"><i>${numeroDe(palavra)}</i>${palavra}</li>`;
+  const ultima = sorteadas[sorteadas.length - 1];
+
+  elGrupos.innerHTML = CATEGORIAS.map((cat, c) => {
+    const saidas = sorteadas.filter((p) => categoriaDe(p) === c);
+
+    const chips = saidas.map((p) => {
+      let classe = `chip cat-${c}`;
+      if (p === ultima) classe += animar ? " ultima chegando" : " ultima";
+      return `<li class="${classe}"><i>${numeroDe(p)}</i>${p}</li>`;
+    }).join("");
+
+    return `
+      <section class="grupo cat-${c}">
+        <h3>${cat.nome} <b>${saidas.length}/${cat.palavras.length}</b></h3>
+        <ul class="chips">${chips || '<li class="vazio">Nenhuma ainda</li>'}</ul>
+      </section>`;
   }).join("");
 }
 
@@ -287,17 +342,26 @@ function desenharTudo() {
 
   if (qtd === 0) {
     elRotulo.textContent = "Pressione Enter para começar";
+    elCategoria.hidden = true;
     mostrarPalavra("Prontos?", false);
   } else {
     elRotulo.textContent = `Palavra nº ${qtd}`;
+    mostrarCategoria(ultima, false);
     mostrarPalavra(ultima, false);
   }
   if (qtd === PALAVRAS.length) comemorarFim(false);
 
-  elNoGlobo.textContent = globo.quantidade();
+  atualizarGlobo();
   atualizarProgresso(false);
   desenharLista(false);
   atualizarBotoes();
+}
+
+// "1 bola" no singular, "2 bolas" no plural
+function atualizarGlobo() {
+  const qtd = globo.quantidade();
+  elNoGlobo.textContent = qtd;
+  $("noGloboTexto").textContent = qtd === 1 ? "bola" : "bolas";
 }
 
 function atualizarBotoes() {

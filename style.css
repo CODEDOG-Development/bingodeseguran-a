@@ -270,11 +270,28 @@ body.sorteando .topo::after { animation-duration: .18s; }
   transform-origin: 50% 50%;
 }
 
+.cartela-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-right: 90px; }
+
 .rotulo {
   font-size: clamp(16px, 1.6vw, 20px);
   font-weight: 600;
   color: var(--verde-escuro);
 }
+
+/* Etiqueta da categoria (usa as variáveis --fundo/--texto da .cat-N) */
+.tag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 600 15px "Oswald", sans-serif;
+}
+.tag.revelar { animation: surgirTag .5s var(--mola); }
+@keyframes surgirTag { from { transform: translateX(-20px) scale(.6); opacity: 0; } }
+
+/* "hidden" precisa vencer o display da classe */
+[hidden] { display: none !important; }
 
 .palavra {
   min-height: 1.05em;
@@ -321,7 +338,7 @@ body.sorteando .topo::after { animation-duration: .18s; }
 }
 @keyframes listras { to { background-position: 28px 0; } }
 
-/* ----- 4b. Painel das sorteadas ----- */
+/* ----- 4b. Painel das sorteadas (3 grupos, um por categoria) ----- */
 .painel {
   display: flex;
   flex-direction: column;
@@ -335,47 +352,70 @@ body.sorteando .topo::after { animation-duration: .18s; }
 }
 .painel h2 { font: 900 24px "Montserrat", sans-serif; color: var(--marinho); }
 
-.sorteadas {
-  list-style: none;
-  display: grid;
-  /* quantas colunas couberem com no mínimo 140px cada */
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 6px;
-  align-content: start;
-}
+.grupos { display: flex; flex-direction: column; gap: 16px; }
 
-.casa {
+/* Cada categoria define 2 variáveis; chips, etiquetas e títulos só usam as variáveis.
+   Para mudar a cor de uma categoria, muda aqui e pronto. */
+.cat-0 { --fundo: var(--marinho);      --texto: var(--branco); }   /* Segurança do Trabalho */
+.cat-1 { --fundo: var(--verde-escuro); --texto: var(--branco); }   /* Meio Ambiente */
+.cat-2 { --fundo: var(--verde-claro);  --texto: var(--marinho); }  /* Saúde */
+
+.grupo { display: flex; flex-direction: column; gap: 8px; }
+.grupo h3 {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 3px 8px;
-  border: 2px dashed #d5d9e2;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.15;
-  color: #b3b9c7;
-  overflow-wrap: anywhere;   /* palavra longa quebra em vez de vazar da casa */
+  justify-content: space-between;
+  gap: 10px;
+  padding-left: 10px;
+  border-left: 6px solid var(--fundo);
+  font: 600 17px "Oswald", sans-serif;
+  color: var(--marinho);
 }
-.casa i {   /* minibola com o número da palavra */
+.grupo h3 b { color: var(--cinza); font-weight: 600; }
+
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border-radius: 999px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 600 14px/1.15 "Oswald", sans-serif;
+}
+.chip i {   /* minibola com o número da palavra */
   flex: none;
   display: grid;
   place-items: center;
-  width: 26px;
+  width: 24px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--gelo);
-  font: normal 600 13px "Oswald", sans-serif;
+  background: var(--branco);
+  color: var(--marinho);
+  font: normal 600 12px "Oswald", sans-serif;
 }
-.casa.cheia { border: 2px solid var(--marinho); background: var(--marinho); color: var(--branco); font-weight: 600; }
-.casa.cheia i { background: var(--verde); color: var(--branco); }
-.casa.ultima { border-color: var(--verde); background: var(--verde); }
-.casa.ultima i { background: var(--branco); color: var(--verde-escuro); }
+.vazio { font-size: 14px; font-style: italic; color: var(--cinza); }
+
+/* a última que saiu ganha um anel verde que "respira" */
+.chip.ultima { animation: brilho 1.2s ease-in-out infinite alternate; }
+@keyframes brilho {
+  from { box-shadow: 0 0 0 2px var(--branco), 0 0 0 4px var(--verde); }
+  to   { box-shadow: 0 0 0 2px var(--branco), 0 0 0 8px rgba(108, 179, 29, .35); }
+}
 /* "reservada" enquanto a minibola ainda está voando até ela */
-.casa.chegando { visibility: hidden; }
-/* entrada com clip-path: um círculo que cresce a partir da minibola */
-.casa.entrou { animation: abrir .55s ease-out; }
-@keyframes abrir { from { clip-path: circle(0 at 20px 50%); } to { clip-path: circle(150% at 20px 50%); } }
+.chip.chegando { visibility: hidden; }
+/* entrada com clip-path: um círculo que cresce a partir da minibola,
+   e depois começa o "brilho" (duas animações separadas por vírgula) */
+.chip.ultima.entrou { animation: abrir .55s ease-out, brilho 1.2s .55s ease-in-out infinite alternate; }
+@keyframes abrir { from { clip-path: circle(0 at 15px 50%); } to { clip-path: circle(150% at 15px 50%); } }
+
+/* Em telas largas, a lista rola por dentro do painel em vez de esticar a página.
+   contain: size faz a lista "não ter tamanho próprio": ela só ocupa o espaço que
+   o painel tiver (que acompanha a altura do palco) e rola quando passar disso. */
+@media (min-width: 1101px) {
+  .grupos { flex: 1 1 0; min-height: 0; contain: size; overflow-y: auto; padding: 4px 6px 4px 2px; }
+}
 
 /* ===== 5. CONTROLES ===== */
 .controles {
@@ -456,6 +496,7 @@ kbd {
   .medalha span { font-size: 12px; }
   .bola { right: 0; left: 0; margin-inline: auto; }   /* centraliza sem usar transform */
   .dica { display: none; }
+  .cartela-topo { padding-right: 0; }
 }
 
 /* Quem pede menos movimento no sistema não vê animações */

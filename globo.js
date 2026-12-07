@@ -7,11 +7,14 @@
 // tamanho, as bolas continuam no mesmo lugar.
 // ================================================================
 
-function criarGlobo(canvas) {
+function criarGlobo(canvas, total = 25) {
   const ctx = canvas.getContext("2d");
 
   // ----- Constantes da física (unidades do "mundo") -----
-  const RAIO_BOLA = 0.14;     // tamanho da bola em relação ao globo
+  // Tamanho da bola em relação ao globo, calculado pelo TOTAL de bolas:
+  // as bolas juntas ocupam ~40% da área do globo (área ∝ raio², por isso a raiz).
+  // 25 bolas → 0.126 · 60 bolas → 0.082. Nunca passa de 0.14.
+  const RAIO_BOLA = Math.min(0.14, Math.sqrt(0.4 / total));
   const GRAVIDADE = 3.2;      // puxa as bolas para baixo
   const QUIQUE_PAREDE = 0.45; // 0 = não quica, 1 = quica sem perder força
   const QUIQUE_BOLA = 0.6;
@@ -51,8 +54,9 @@ function criarGlobo(canvas) {
   function novaBola(n, i = 0) {
     return {
       n,
-      x: (Math.random() - 0.5) * 0.9,
-      y: -0.7 + (i % 5) * 0.05,
+      // espalha as bolas pela metade de cima, para não nascerem todas no mesmo ponto
+      x: (Math.random() - 0.5) * 1.1,
+      y: -0.8 + Math.random() * 0.7,
       vx: (Math.random() - 0.5) * 2,
       vy: Math.random(),
       ang: Math.random() * Math.PI * 2,

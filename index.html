@@ -28,7 +28,7 @@
       <span class="faixa">SIPATMA</span>
     </div>
     <div class="medalha" aria-hidden="true">
-      <strong id="total">25</strong>
+      <strong id="total">60</strong>
       <span>palavras</span>
     </div>
   </header>
@@ -41,7 +41,7 @@
       <!-- Globo: desenhado no canvas pelo globo.js -->
       <div class="globo">
         <canvas id="globo" aria-hidden="true"></canvas>
-        <p class="globo-info"><b id="noGlobo">25</b> bolas no globo</p>
+        <p class="globo-info"><b id="noGlobo">60</b> <span id="noGloboTexto">bolas</span> no globo</p>
       </div>
 
       <!-- Mesa: bola grande + cartela com a palavra -->
@@ -51,20 +51,24 @@
         </div>
 
         <div class="cartela" id="cartela">
-          <p class="rotulo" id="rotulo">Pressione Enter para começar</p>
+          <div class="cartela-topo">
+            <span class="tag" id="categoria" hidden></span>
+            <p class="rotulo" id="rotulo">Pressione Enter para começar</p>
+          </div>
           <p class="palavra" id="palavra" aria-live="polite"></p>
         </div>
 
         <div class="progresso">
           <div class="barra"><div class="barra-cheia" id="barra"></div></div>
-          <span><b id="contador">0</b> de 25</span>
+          <span><b id="contador">0</b> de <span id="totalProgresso">60</span></span>
         </div>
       </div>
     </section>
 
     <aside class="painel" aria-label="Palavras já sorteadas">
       <h2>Já saíram</h2>
-      <ol class="sorteadas" id="lista"></ol>
+      <!-- o script.js monta aqui os 3 grupos: Segurança, Meio Ambiente e Saúde -->
+      <div class="grupos" id="grupos"></div>
     </aside>
 
   </main>
