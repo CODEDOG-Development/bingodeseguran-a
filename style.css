@@ -1,21 +1,24 @@
 /*
-  VOICE: pôster de bingo retrô, festivo, para ser projetado na SIPATMA
-  IDEA: o salão de um bingo de clube — letreiro com lâmpadas, globo girando, bola e cartela
-  PICTURE: o globo com as bolas de verdade + a cartela creme com a palavra gigante
-  COLOUR/TYPE: fundo preto pontilhado, azul, creme e laranja; Alfa Slab One + Oswald
+  VOICE: festivo, mas com a cara institucional da Tabocas, para projetar na SIPATMA
+  IDEA: o salão de um bingo — letreiro com lâmpadas, globo girando, bola e cartela
+  PICTURE: o globo com as bolas de verdade + a cartela branca com a palavra gigante
+  COLOUR/TYPE: branco, azul-marinho e verde Tabocas; Montserrat (títulos) + Oswald (palavras)
   LAYOUT: letreiro no topo, palco (globo | mesa) à esquerda, painel das sorteadas à direita
 */
 
-/* ===== 1. VARIÁVEIS ===== */
+/* ===== 1. VARIÁVEIS =====
+   Todas as cores moram aqui. O globo.js e o confete.js também leem
+   estas variáveis, então trocar uma cor aqui troca no jogo inteiro. */
 :root {
-  --preto: #151515;
-  --azul: #1f6fb2;
-  --azul-escuro: #164f80;
-  --creme: #f4e7c8;
-  --laranja: #e2502b;
-  --laranja-escuro: #b83a1a;
-  --tinta: #141414;
-  --sombra: 6px 6px 0 rgba(0, 0, 0, .45);
+  --marinho: #1c2136;
+  --marinho-claro: #2c3454;
+  --verde: #6cb31d;
+  --verde-escuro: #4a8510;
+  --verde-claro: #a6dc5c;
+  --branco: #ffffff;
+  --gelo: #f1f3f6;          /* cinza bem claro para fundos e casas vazias */
+  --cinza: #8a92a6;
+  --sombra: 0 10px 30px rgba(28, 33, 54, .18);
   --mola: cubic-bezier(.2, 1.5, .4, 1);   /* curva "elástica": passa do ponto e volta */
 }
 
@@ -37,10 +40,11 @@ body {
   gap: 18px;
   padding: 18px max(3vw, 14px);
   font: 16px/1.4 "Oswald", "Arial Narrow", sans-serif;
-  color: var(--creme);
+  color: var(--marinho);
+  /* fundo branco com uma retícula cinza bem leve */
   background:
-    radial-gradient(rgba(255, 255, 255, .06) 1.2px, transparent 1.3px) 0 0 / 14px 14px,
-    var(--preto);
+    radial-gradient(rgba(28, 33, 54, .07) 1.2px, transparent 1.3px) 0 0 / 14px 14px,
+    var(--branco);
   overflow-x: clip;
 }
 
@@ -60,24 +64,25 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 26px 24px 28px;
-  background: var(--azul);
-  border: 4px solid var(--creme);
+  padding: 24px 24px 26px;
+  background: var(--marinho);
+  color: var(--branco);
+  border-radius: 14px;
   box-shadow: var(--sombra);
 }
 
-/* Lâmpadas: duas fileiras de bolinhas (creme e laranja alternadas).
+/* Lâmpadas: duas fileiras de bolinhas (branca e verde alternadas).
    Mover o fundo meio passo, em "saltos" (steps), troca as cores = luz correndo. */
 .topo::before,
 .topo::after {
   content: "";
   position: absolute;
-  left: 12px;
-  right: 12px;
+  left: 14px;
+  right: 14px;
   height: 10px;
   background:
-    radial-gradient(circle at 5px 5px, var(--creme) 3.5px, transparent 4px) 0 0 / 28px 10px repeat-x,
-    radial-gradient(circle at 19px 5px, var(--laranja) 3.5px, transparent 4px) 0 0 / 28px 10px repeat-x;
+    radial-gradient(circle at 5px 5px, var(--branco) 3.5px, transparent 4px) 0 0 / 28px 10px repeat-x,
+    radial-gradient(circle at 19px 5px, var(--verde) 3.5px, transparent 4px) 0 0 / 28px 10px repeat-x;
   animation: lampadas .7s steps(1) infinite;
 }
 .topo::before { top: 6px; }
@@ -91,26 +96,27 @@ body.sorteando .topo::after { animation-duration: .18s; }
 
 .marca {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: start;
+  grid-template-columns: auto 1fr;
   align-items: end;
-  gap: 6px 16px;
+  gap: 6px 18px;
 }
 
 .selo {
   grid-column: 1 / -1;
   justify-self: start;
   padding: 3px 14px;
-  background: var(--tinta);
+  background: var(--verde);
+  color: var(--marinho);
   border-radius: 999px;
   font-size: 14px;
   font-weight: 600;
 }
 
 .titulo {
-  font: 400 clamp(48px, 8vw, 96px)/.95 "Alfa Slab One", Georgia, serif;
-  color: var(--creme);
-  text-shadow: 5px 5px 0 var(--tinta);
+  font: 900 clamp(44px, 6.5vw, 80px)/.95 "Montserrat", "Arial Black", sans-serif;
+  color: var(--branco);
+  letter-spacing: -.02em;
+  text-shadow: 4px 4px 0 var(--verde-escuro);
 }
 /* "Onda": cada letra sobe e desce com um atraso diferente (--i) */
 .titulo span {
@@ -124,16 +130,18 @@ body.sorteando .topo::after { animation-duration: .18s; }
 }
 /* No final do jogo as letras pulam bem mais */
 .titulo.festa span { animation: festa .6s var(--mola) infinite alternate; animation-delay: calc(var(--i) * .08s); }
-@keyframes festa { to { transform: translateY(-18px) scale(1.12) rotate(6deg); color: var(--laranja); } }
+@keyframes festa { to { transform: translateY(-18px) scale(1.12) rotate(6deg); color: var(--verde); } }
 
 .faixa {
-  margin-bottom: 10px;
+  justify-self: start;
+  margin-bottom: 8px;
   padding: 4px 18px;
-  background: var(--creme);
-  color: var(--tinta);
-  font: 400 clamp(24px, 3.4vw, 40px)/1.1 "Alfa Slab One", serif;
+  background: var(--verde);
+  color: var(--branco);
+  font: 900 clamp(22px, 3.2vw, 38px)/1.1 "Montserrat", sans-serif;
   transform: rotate(-3deg);
-  box-shadow: 4px 4px 0 var(--tinta);
+  border-radius: 6px;
+  box-shadow: 4px 4px 0 var(--verde-escuro);
 }
 
 .medalha {
@@ -144,44 +152,46 @@ body.sorteando .topo::after { animation-duration: .18s; }
   width: 110px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--laranja);
-  border: 4px solid var(--creme);
-  box-shadow: 4px 4px 0 var(--tinta);
+  background: var(--verde);
+  color: var(--branco);
+  border: 4px solid var(--branco);
   line-height: 1;
   animation: balanco 4s ease-in-out infinite;
 }
 @keyframes balanco { 50% { transform: rotate(8deg); } }
-.medalha strong { font: 400 40px "Alfa Slab One", serif; }
+.medalha strong { font: 900 40px "Montserrat", sans-serif; }
 .medalha span { font-size: 15px; font-weight: 600; text-transform: uppercase; }
 
 /* ===== 4. ARENA ===== */
 .arena {
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
   gap: 18px;
 }
 
 /* ----- 4a. Palco: globo | mesa ----- */
 .palco {
-  --c1: var(--azul);        /* cores da borda; mudam durante o sorteio */
-  --c2: var(--azul);
+  --c1: var(--marinho);     /* cores da borda; mudam durante o sorteio */
+  --c2: var(--marinho);
   display: grid;
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
   align-items: center;
   gap: clamp(14px, 2vw, 30px);
   padding: 24px clamp(16px, 2.4vw, 32px);
   border: 5px solid transparent;
+  border-radius: 14px;
   /* truque das 2 camadas: o centro pinta o fundo (padding-box),
      o gradiente cônico só aparece na faixa da borda (border-box) */
   background:
-    linear-gradient(var(--azul-escuro), var(--azul-escuro)) padding-box,
-    conic-gradient(from var(--ang), var(--azul), var(--c1), var(--c2), var(--azul)) border-box;
+    linear-gradient(var(--marinho), var(--marinho)) padding-box,
+    conic-gradient(from var(--ang), var(--marinho), var(--c1), var(--c2), var(--marinho)) border-box;
   box-shadow: var(--sombra);
+  color: var(--branco);
 }
 .palco.ativo {
-  --c1: var(--laranja);
-  --c2: var(--creme);
+  --c1: var(--verde);
+  --c2: var(--branco);
   animation: borda 1s linear infinite;   /* gira o --ang graças ao @property */
 }
 @keyframes borda { to { --ang: 360deg; } }
@@ -189,7 +199,7 @@ body.sorteando .topo::after { animation-duration: .18s; }
 .globo { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .globo canvas { display: block; width: 100%; aspect-ratio: 1 / 1.12; max-height: 52vh; }
 .globo-info { font-size: 16px; opacity: .85; }
-.globo-info b { font-size: 20px; color: var(--creme); }
+.globo-info b { font-size: 20px; color: var(--verde-claro); }
 
 .mesa {
   position: relative;
@@ -217,8 +227,8 @@ body.sorteando .topo::after { animation-duration: .18s; }
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #ff8a5f, var(--laranja) 45%, var(--laranja-escuro));
-  box-shadow: 5px 6px 0 rgba(0, 0, 0, .5);
+  background: radial-gradient(circle at 32% 28%, var(--verde-claro), var(--verde) 45%, var(--verde-escuro));
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .35);
 }
 .bola-miolo {
   position: relative;
@@ -227,9 +237,9 @@ body.sorteando .topo::after { animation-duration: .18s; }
   width: 62%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--creme);
-  color: var(--tinta);
-  font: 400 clamp(26px, 3.2vw, 40px) "Alfa Slab One", serif;
+  background: var(--branco);
+  color: var(--marinho);
+  font: 900 clamp(26px, 3.2vw, 40px) "Montserrat", sans-serif;
   transition: transform .3s var(--mola), opacity .2s;
 }
 .bola.vazia .bola-miolo { transform: scale(0); opacity: 0; }
@@ -249,12 +259,13 @@ body.sorteando .topo::after { animation-duration: .18s; }
   flex-direction: column;
   justify-content: center;
   gap: 6px;
-  min-height: clamp(220px, 36vh, 400px);
+  min-height: clamp(200px, 32vh, 380px);
   padding: 28px clamp(18px, 2.6vw, 40px);
-  background: var(--creme);
-  color: var(--tinta);
-  border-radius: 10px;
-  box-shadow: var(--sombra);
+  background: var(--branco);
+  color: var(--marinho);
+  border-radius: 12px;
+  border-bottom: 8px solid var(--verde);   /* faixa verde na base, como um cartão da marca */
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .35);
   transform: rotate(-1.2deg);
   transform-origin: 50% 50%;
 }
@@ -262,14 +273,14 @@ body.sorteando .topo::after { animation-duration: .18s; }
 .rotulo {
   font-size: clamp(16px, 1.6vw, 20px);
   font-weight: 600;
-  color: var(--azul-escuro);
+  color: var(--verde-escuro);
 }
 
 .palavra {
   min-height: 1.05em;
   font: 700 120px/1.05 "Oswald", sans-serif;
   text-transform: uppercase;
-  color: var(--laranja-escuro);
+  color: var(--marinho);
   overflow: hidden;
   padding-bottom: .05em;
 }
@@ -283,7 +294,7 @@ body.sorteando .topo::after { animation-duration: .18s; }
   animation-delay: calc(var(--i) * 40ms + 150ms);
 }
 @keyframes letra {
-  from { opacity: 0; transform: translateY(.7em) rotate(14deg) scale(.4); filter: blur(8px); }
+  from { opacity: 0; transform: translateY(.7em) rotate(14deg) scale(.4); filter: blur(8px); color: var(--verde); }
 }
 /* Saída: as letras sobem e somem, também em cascata */
 .palavra.apagar .letra {
@@ -293,17 +304,17 @@ body.sorteando .topo::after { animation-duration: .18s; }
   transition-delay: calc(var(--i) * 15ms);
 }
 /* Texto de espera "???" pulsando enquanto o globo gira */
-.palavra.suspense { color: var(--azul-escuro); animation: pulso .5s ease-in-out infinite alternate; }
+.palavra.suspense { color: var(--cinza); animation: pulso .5s ease-in-out infinite alternate; }
 @keyframes pulso { to { opacity: .35; transform: scale(.96); } }
 
 .progresso { display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: 600; }
 .progresso span { flex: none; white-space: nowrap; }
-.barra { flex: 1; height: 14px; background: rgba(0, 0, 0, .35); border-radius: 999px; overflow: hidden; }
+.barra { flex: 1; height: 14px; background: rgba(255, 255, 255, .12); border-radius: 999px; overflow: hidden; }
 /* listras diagonais que andam = barra "viva" */
 .barra-cheia {
   width: 0;
   height: 100%;
-  background: repeating-linear-gradient(-45deg, var(--laranja) 0 10px, #f06a43 10px 20px);
+  background: repeating-linear-gradient(-45deg, var(--verde) 0 10px, var(--verde-claro) 10px 20px);
   background-size: 28px 28px;
   animation: listras 1s linear infinite;
   transition: width .6s var(--mola);
@@ -316,17 +327,19 @@ body.sorteando .topo::after { animation-duration: .18s; }
   flex-direction: column;
   gap: 12px;
   padding: 18px;
-  background: var(--tinta);
-  border: 4px solid var(--azul);
+  background: var(--branco);
+  border: 2px solid var(--gelo);
+  border-top: 8px solid var(--verde);
+  border-radius: 14px;
   box-shadow: var(--sombra);
 }
-.painel h2 { font: 400 26px "Alfa Slab One", serif; }
+.painel h2 { font: 900 24px "Montserrat", sans-serif; color: var(--marinho); }
 
 .sorteadas {
   list-style: none;
   display: grid;
-  /* quantas colunas couberem com no mínimo 160px cada (2 no desktop, mais quando o painel desce) */
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  /* quantas colunas couberem com no mínimo 140px cada */
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 6px;
   align-content: start;
 }
@@ -335,13 +348,14 @@ body.sorteando .topo::after { animation-duration: .18s; }
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
-  padding: 4px 8px;
-  border: 2px dashed rgba(244, 231, 200, .22);
-  border-radius: 6px;
-  font-size: 14px;
+  min-height: 36px;
+  padding: 3px 8px;
+  border: 2px dashed #d5d9e2;
+  border-radius: 8px;
+  font-size: 13px;
   line-height: 1.15;
-  color: rgba(244, 231, 200, .3);
+  color: #b3b9c7;
+  overflow-wrap: anywhere;   /* palavra longa quebra em vez de vazar da casa */
 }
 .casa i {   /* minibola com o número da palavra */
   flex: none;
@@ -350,13 +364,13 @@ body.sorteando .topo::after { animation-duration: .18s; }
   width: 26px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: rgba(244, 231, 200, .1);
+  background: var(--gelo);
   font: normal 600 13px "Oswald", sans-serif;
 }
-.casa.cheia { border: 2px solid var(--azul); background: var(--azul-escuro); color: var(--creme); font-weight: 600; }
-.casa.cheia i { background: var(--creme); color: var(--tinta); }
-.casa.ultima { border-color: var(--laranja); background: var(--laranja); }
-.casa.ultima i { color: var(--laranja-escuro); }
+.casa.cheia { border: 2px solid var(--marinho); background: var(--marinho); color: var(--branco); font-weight: 600; }
+.casa.cheia i { background: var(--verde); color: var(--branco); }
+.casa.ultima { border-color: var(--verde); background: var(--verde); }
+.casa.ultima i { background: var(--branco); color: var(--verde-escuro); }
 /* "reservada" enquanto a minibola ainda está voando até ela */
 .casa.chegando { visibility: hidden; }
 /* entrada com clip-path: um círculo que cresce a partir da minibola */
@@ -371,41 +385,63 @@ body.sorteando .topo::after { animation-duration: .18s; }
   justify-content: space-between;
   gap: 12px 20px;
   padding: 12px 18px;
-  background: var(--tinta);
-  border: 3px solid var(--azul);
+  background: var(--marinho);
+  color: var(--branco);
+  border-radius: 14px;
 }
 .dica { font-size: 16px; }
 kbd {
   padding: 2px 8px;
   border-radius: 4px;
-  background: var(--creme);
-  color: var(--tinta);
+  background: var(--branco);
+  color: var(--marinho);
   font: 600 14px "Oswald", sans-serif;
-  box-shadow: 0 3px 0 #9c8f70;
+  box-shadow: 0 3px 0 var(--cinza);
 }
 .botoes { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .btn {
   min-height: 44px;
   padding: 0 18px;
-  border: 3px solid var(--creme);
-  border-radius: 6px;
+  border: 3px solid var(--branco);
+  border-radius: 8px;
   background: transparent;
-  color: var(--creme);
+  color: var(--branco);
   font: 600 16px "Oswald", sans-serif;
   text-transform: uppercase;
   cursor: pointer;
   transition: transform .1s, background .2s;
 }
-.btn:hover { background: rgba(244, 231, 200, .12); }
+.btn:hover { background: rgba(255, 255, 255, .12); }
 .btn:active { transform: translateY(2px); }
-.btn:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; }
+.btn:focus-visible { outline: 3px solid var(--verde-claro); outline-offset: 3px; }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
-.btn-principal { background: var(--laranja); border-color: var(--laranja); }
-.btn-principal:hover { background: var(--laranja-escuro); }
-.btn.confirmar { background: var(--creme); color: var(--tinta); }
+.btn-principal { background: var(--verde); border-color: var(--verde); }
+.btn-principal:hover { background: var(--verde-escuro); border-color: var(--verde-escuro); }
+.btn.confirmar { background: var(--branco); color: var(--marinho); }
 
 .assinatura { font-size: 14px; opacity: .6; }
+
+/* Aviso curto que aparece em cima dos controles (ex.: tela cheia bloqueada) */
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  z-index: 60;
+  max-width: min(90vw, 460px);
+  padding: 10px 18px;
+  background: var(--marinho);
+  color: var(--branco);
+  border-left: 6px solid var(--verde);
+  border-radius: 8px;
+  box-shadow: var(--sombra);
+  font-size: 16px;
+  transform: translate(-50%, 20px);
+  opacity: 0;
+  transition: opacity .25s, transform .25s;
+  pointer-events: none;
+}
+.aviso.visivel { opacity: 1; transform: translate(-50%, 0); }
 
 /* ===== 6. TELAS MENORES ===== */
 @media (max-width: 1100px) {
@@ -415,7 +451,6 @@ kbd {
   .palco { grid-template-columns: 1fr; }
   .globo canvas { max-height: 300px; }
   .marca { grid-template-columns: auto; }
-  .faixa { justify-self: start; }
   .medalha { width: 80px; }
   .medalha strong { font-size: 28px; }
   .medalha span { font-size: 12px; }

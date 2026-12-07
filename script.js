@@ -25,13 +25,29 @@ const $ = (id) => document.getElementById(id);   // atalho para não repetir get
 const elPalco = $("palco"), elBola = $("bola"), elNumero = $("numero");
 const elCartela = $("cartela"), elRotulo = $("rotulo"), elPalavra = $("palavra");
 const elBarra = $("barra"), elContador = $("contador"), elLista = $("lista");
-const elNoGlobo = $("noGlobo"), elTitulo = $("titulo");
+const elNoGlobo = $("noGlobo"), elTitulo = $("titulo"), elAviso = $("aviso");
 const btnSortear = $("btnSortear"), btnDesfazer = $("btnDesfazer");
 const btnReiniciar = $("btnReiniciar"), btnTela = $("btnTela");
 
 // ===== 4. FERRAMENTAS =====
-const globo = criarGlobo($("globo"));
-const confete = criarConfete($("confete"));
+// "typeof ... === 'function'" confere se o arquivo foi carregado.
+// Se globo.js ou confete.js faltar (nome errado, pasta errada), o bingo
+// continua funcionando sem aquele efeito, em vez de travar tudo.
+const globo = typeof criarGlobo === "function" ? criarGlobo($("globo")) : globoReserva();
+const confete = typeof criarConfete === "function" ? criarConfete($("confete")) : { estourar() {}, chuva() {} };
+
+// Globo "de mentira": mesmos comandos, sem desenho nem física
+function globoReserva() {
+  console.warn("globo.js não carregou: confira se o arquivo está na mesma pasta do index.html");
+  let qtd = 0;
+  return {
+    encher(numeros) { qtd = numeros.length; },
+    agitar() {},
+    tirar() { qtd--; return null; },     // null = "não sei onde a bola estava"
+    devolver() { qtd++; },
+    quantidade() { return qtd; },
+  };
+}
 
 // Promessa que termina depois de "ms" milissegundos → permite usar "await esperar(500)"
 const esperar = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -53,10 +69,30 @@ function restantes() {
 async function sortear() {
   const sobra = restantes();
   if (sorteando || sobra.length === 0) return;
+  sorteando = true;                       // trava ANTES de qualquer espera
+
+  // try/finally: aconteça o que acontecer no meio (até um erro),
+  // o "finally" sempre destrava os botões no fim
+  try {
+    await rodada(sobra);
+  } catch (erro) {
+    console.error("Erro durante o sorteio:", erro);
+    elPalavra.classList.remove("suspense", "apagar");
+    desenharTudo();                       // mostra o estado certo, sem animação
+  } finally {
+    document.body.classList.remove("sorteando");
+    elPalco.classList.remove("ativo");
+    globo.agitar(false);
+    sorteando = false;
+    atualizarBotoes();
+  }
+  if (restantes().length === 0) comemorarFim(comMovimento());
+}
+
+async function rodada(sobra) {
   const animar = comMovimento();
 
   // Passo 1 — clima de suspense: globo acelera, luzes correm, borda gira
-  sorteando = true;
   atualizarBotoes();
   document.body.classList.add("sorteando");
   elPalco.classList.add("ativo");
@@ -79,7 +115,7 @@ async function sortear() {
   const origem = globo.tirar(numero);
   globo.agitar(false);
   elNoGlobo.textContent = globo.quantidade();
-  if (animar) await voar(origem.x, origem.y, origem.raio * 2, elBola, numero, 950);
+  if (animar && origem) await voar(origem.x, origem.y, origem.raio * 2, elBola, numero, 950);
 
   // Passo 3 — a bola pousa e a cartela vira mostrando a palavra
   elNumero.textContent = numero;
@@ -106,13 +142,6 @@ async function sortear() {
     casa.classList.remove("chegando");
     casa.classList.add("entrou");
   }
-
-  // Fim da rodada
-  document.body.classList.remove("sorteando");
-  elPalco.classList.remove("ativo");
-  sorteando = false;
-  atualizarBotoes();
-  if (restantes().length === 0) comemorarFim(animar);
 }
 
 // ===== 6. ANIMAÇÕES COM A WEB ANIMATIONS API (element.animate) =====
@@ -322,11 +351,28 @@ function voltarBotaoReiniciar() {
 }
 
 // ===== 9. TELA CHEIA =====
-function telaCheia() {
+// Alguns navegadores ainda usam o nome antigo com prefixo "webkit" (Safari)
+async function telaCheia() {
+  const raiz = document.documentElement;
+  const emTelaCheia = document.fullscreenElement || document.webkitFullscreenElement;
+  const entrar = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+  const sair = document.exitFullscreen || document.webkitExitFullscreen;
+
   try {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-    else document.exitFullscreen();
-  } catch (erro) { /* navegador bloqueou: o jogo segue normal */ }
+    if (emTelaCheia) await sair.call(document);
+    else if (entrar) await entrar.call(raiz);   // .call(raiz) = "rode isto como se fosse raiz.requestFullscreen()"
+    else throw new Error("sem suporte");
+  } catch (erro) {
+    avisar("Este navegador bloqueou a tela cheia. Use F11 (ou abra a página fora da janela do Claude).");
+  }
+}
+
+let timerAviso;
+function avisar(texto) {
+  elAviso.textContent = texto;
+  elAviso.classList.add("visivel");
+  clearTimeout(timerAviso);
+  timerAviso = setTimeout(() => elAviso.classList.remove("visivel"), 4000);
 }
 
 // ===== 10. SALVAR NO NAVEGADOR =====
